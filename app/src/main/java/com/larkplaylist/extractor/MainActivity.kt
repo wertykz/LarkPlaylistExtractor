@@ -274,7 +274,12 @@ class MainActivity : AppCompatActivity() {
             val view = convertView ?: LayoutInflater.from(parent.context).inflate(R.layout.item_song, parent, false)
             val song = songs[position]
             view.findViewById<TextView>(R.id.songTitle).text = song.title
-            view.findViewById<TextView>(R.id.songDetails).text = listOf(song.artist, song.album, song.fileName)
+            view.findViewById<TextView>(R.id.songDetails).text = listOf(
+                song.artist,
+                song.album,
+                formatDuration(song.durationMs),
+                song.fileName
+            )
                 .filter { it.isNotBlank() && it != "<unknown>" }
                 .joinToString(" • ")
             return view

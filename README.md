@@ -21,13 +21,13 @@ sinon elles resteront absentes.
 Prérequis : JDK 17, Android SDK avec Android 13 ou plus récent, et Gradle 8.10.2.
 
 ```bash
-gradle assembleDebug
+./gradlew --no-daemon assembleDebug
 ```
 
 L’APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## GitHub Actions
 
-Le workflow `.github/workflows/android.yml` compile automatiquement l’APK debug sur chaque push vers `main` ou `master`, ainsi que sur les pull requests. L’APK est disponible dans l’artifact `LarkPlaylistExtractor-debug` depuis GitHub → Actions → exécution du workflow → Artifacts.
+Le workflow `.github/workflows/build.yml` compile automatiquement l’APK debug sur chaque push vers `main` ou `master`, ainsi que sur les pull requests. L’APK est disponible dans l’artifact `LarkPlaylistExtractor-debug-apk` depuis GitHub → Actions → exécution du workflow → Artifacts. Le fichier téléchargé contient `app-debug.apk`.
 
 Aucune clé, aucun mot de passe et aucune donnée sensible ne sont requis.
