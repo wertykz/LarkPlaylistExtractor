@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +32,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var backButton: Button
     private lateinit var exportTxtButton: Button
     private lateinit var exportJsonButton: Button
+    private lateinit var copyTitlesButton: Button
+    private lateinit var songsSummary: TextView
 
     private var playlists = emptyList<Playlist>()
     private var selectedPlaylist: Playlist? = null
@@ -60,12 +65,15 @@ class MainActivity : AppCompatActivity() {
         backButton = findViewById(R.id.backButton)
         exportTxtButton = findViewById(R.id.exportTxtButton)
         exportJsonButton = findViewById(R.id.exportJsonButton)
+        copyTitlesButton = findViewById(R.id.copyTitlesButton)
+        songsSummary = findViewById(R.id.songsSummary)
 
         playlistsList.onItemClickListener = android.widget.AdapterView.OnItemClickListener { _, _, position, _ ->
             showPlaylist(playlists[position])
         }
         exportTxtButton.setOnClickListener { beginExport(false) }
         exportJsonButton.setOnClickListener { beginExport(true) }
+        copyTitlesButton.setOnClickListener { copyTitles() }
         refreshButton.setOnClickListener { requestPermissionAndLoad() }
         backButton.setOnClickListener { showPlaylists() }
 
@@ -119,8 +127,15 @@ class MainActivity : AppCompatActivity() {
         songsList.visibility = View.VISIBLE
         exportTxtButton.visibility = View.VISIBLE
         exportJsonButton.visibility = View.VISIBLE
+        copyTitlesButton.visibility = View.VISIBLE
+        songsSummary.visibility = View.VISIBLE
         songsList.adapter = SongAdapter(selectedSongs)
         songsTitle.text = getString(R.string.song_count, playlist.name, selectedSongs.size)
+        songsSummary.text = getString(
+            R.string.song_file_diagnostic,
+            selectedSongs.size,
+            selectedSongs.count { it.fileName.isNotBlank() }
+        )
         statusText.text = if (result.error) {
             getString(R.string.mediastore_error)
         } else if (result.missingCount > 0) {
@@ -141,6 +156,8 @@ class MainActivity : AppCompatActivity() {
         songsList.visibility = View.GONE
         exportTxtButton.visibility = View.GONE
         exportJsonButton.visibility = View.GONE
+        copyTitlesButton.visibility = View.GONE
+        songsSummary.visibility = View.GONE
         playlistsList.adapter = ArrayAdapter(this, R.layout.item_playlist, playlists.map { it.name })
     }
 
@@ -217,11 +234,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toText(playlist: Playlist): String = buildString {
-        appendLine(playlist.name)
-        appendLine("=".repeat(playlist.name.length.coerceAtLeast(3)))
         selectedSongs.forEachIndexed { index, song ->
-            append(index + 1).append(". ").append(song.title)
-            if (song.artist.isNotBlank() && song.artist != "<unknown>") append(" - ").append(song.artist)
+            append(index + 1).append(". ").append(song.title).append(" - ").append(song.artist)
             appendLine()
         }
     }
@@ -233,14 +247,21 @@ class MainActivity : AppCompatActivity() {
                 put("title", song.title)
                 put("artist", song.artist)
                 put("album", song.album)
-                put("file_name", song.fileName)
-                put("duration_ms", song.durationMs)
+                put("filename", song.fileName)
             })
         }
         return JSONObject().apply {
-            put("name", playlist.name)
+            put("playlist", playlist.name)
+            put("count", selectedSongs.size)
             put("songs", songs)
         }.toString(2)
+    }
+
+    private fun copyTitles() {
+        val titles = selectedSongs.joinToString("\n") { it.title }
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.titles_clip_label), titles))
+        Toast.makeText(this, R.string.titles_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun safeFileName(name: String): String = name.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "playlist" }

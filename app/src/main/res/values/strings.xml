@@ -7,6 +7,10 @@
     <string name="permission_required">L’accès aux fichiers audio est nécessaire pour lire les playlists.</string>
     <string name="export_txt">Exporter TXT</string>
     <string name="export_json">Exporter JSON</string>
+    <string name="copy_titles">Copier les titres</string>
+    <string name="song_file_diagnostic">%1$d chanson(s), dont %2$d avec un nom de fichier</string>
+    <string name="titles_clip_label">Titres de la playlist</string>
+    <string name="titles_copied">Titres copiés</string>
     <string name="playlist_songs">Chansons de la playlist</string>
     <string name="refresh">Actualiser</string>
     <string name="back_to_playlists">Playlists</string>

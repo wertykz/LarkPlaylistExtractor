@@ -70,6 +70,15 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/songsSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/muted"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <ListView
         android:id="@+id/songsList"
         android:layout_width="match_parent"
@@ -105,4 +114,13 @@
             android:textAllCaps="false"
             android:visibility="gone" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/copyTitlesButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/copy_titles"
+        android:textAllCaps="false"
+        android:visibility="gone" />
 </LinearLayout>
