@@ -1,8 +1,8 @@
-name: Android debug APK
+name: Build debug APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
 
 permissions:
@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -27,17 +27,21 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
+      - name: Build debug APK with Gradle Wrapper
+        run: ./gradlew --no-daemon assembleDebug
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Verify debug APK
+        run: |
+          apk_count=$(find app/build/outputs/apk/debug -type f -name '*.apk' | wc -l)
+          if [ "$apk_count" -eq 0 ]; then
+            echo "No debug APK was generated."
+            exit 1
+          fi
+          test -f app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: LarkPlaylistExtractor-debug
+          name: LarkPlaylistExtractor-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
