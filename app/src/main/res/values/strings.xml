@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lark Playlist Extractor</string>
+    <string name="title">Playlists audio</string>
+    <string name="choose_playlist">Sélectionnez une playlist pour voir ses chansons.</string>
+    <string name="no_playlists">Aucune playlist audio trouvée.</string>
+    <string name="permission_required">L’accès aux fichiers audio est nécessaire pour lire les playlists.</string>
+    <string name="export_txt">Exporter TXT</string>
+    <string name="export_json">Exporter JSON</string>
+    <string name="playlist_songs">Chansons de la playlist</string>
+    <string name="refresh">Actualiser</string>
+    <string name="back_to_playlists">Playlists</string>
+    <string name="playlist_count">%1$d playlist(s) détectée(s)</string>
+    <string name="song_count">%1$s (%2$d chanson(s))</string>
+    <string name="empty_playlist">Cette playlist est vide.</string>
+    <string name="playlist_loaded">Playlist chargée depuis MediaStore.</string>
+    <string name="missing_songs">%1$d chanson(s) introuvable(s) dans MediaStore.</string>
+    <string name="mediastore_error">Impossible de lire les playlists depuis MediaStore. Vérifiez l’autorisation puis actualisez.</string>
+</resources>

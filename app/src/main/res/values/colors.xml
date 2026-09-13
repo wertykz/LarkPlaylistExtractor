@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#17212B</color>
+    <color name="muted">#66737F</color>
+    <color name="surface">#F5F7FA</color>
+    <color name="accent">#355C7D</color>
+    <color name="divider">#DCE2E8</color>
+</resources>
