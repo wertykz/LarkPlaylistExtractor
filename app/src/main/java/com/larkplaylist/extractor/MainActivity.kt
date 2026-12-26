@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) loadPlaylists() else statusText.setText(R.string.permission_required)
+        if (granted) loadPlaylists(loaded.add(0, Playlist(-1L, "SnapTube Audio (carpeta)"))) else statusText.setText(R.string.permission_required)
     }
 
     private val exportLauncher = registerForActivityResult(
