@@ -165,6 +165,7 @@ class MainActivity : AppCompatActivity() {
     private data class SongsResult(val songs: List<Song>, val missingCount: Int, val error: Boolean = false)
 
     private fun loadSongs(playlistId: Long): SongsResult {
+        if (playlistId == -1L) return loadFolderSongs()
         val songs = mutableListOf<Song>()
         var missingCount = 0
         val membersUri = MediaStore.Audio.Playlists.Members.getContentUri("external", playlistId)
@@ -179,7 +180,7 @@ class MainActivity : AppCompatActivity() {
                 while (members.moveToNext()) {
                     querySong(members.getLong(audioIdIndex), members.getInt(orderIndex))?.let(songs::add)
                         ?: run { missingCount++ }
-                }
+                }     
             }
         } catch (_: Exception) {
             return SongsResult(emptyList(), 0, true)
