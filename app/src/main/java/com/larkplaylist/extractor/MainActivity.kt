@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) loadPlaylists(loaded.add(0, Playlist(-1L, "SnapTube Audio (carpeta)"))) else statusText.setText(R.string.permission_required)
+        if (granted) loadPlaylists() else statusText.setText(R.string.permission_required)
     }
 
     private val exportLauncher = registerForActivityResult(
@@ -105,6 +105,7 @@ class MainActivity : AppCompatActivity() {
                     loaded += Playlist(cursor.getLong(idIndex), cursor.getString(nameIndex).orEmpty())
                 }
             }
+            loaded.add(0, Playlist(-1L, "SnapTube Audio (carpeta)"))   // <- línea nueva
             playlists = loaded
             showPlaylists()
             statusText.text = if (loaded.isEmpty()) getString(R.string.no_playlists)
@@ -185,7 +186,41 @@ class MainActivity : AppCompatActivity() {
         }
         return SongsResult(songs, missingCount)
     }
-
+    private fun loadFolderSongs(): SongsResult {
+        val songs = mutableListOf<Song>()
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM,
+            MediaStore.Audio.Media.DISPLAY_NAME,
+            MediaStore.Audio.Media.DURATION
+        )
+        try {
+            contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                projection,
+                "${MediaStore.Audio.Media.DATA} LIKE ?",
+                arrayOf("%/SnapTube Audio/%"),
+                "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    songs += Song(
+                        c.getLong(0),
+                        songs.size + 1,
+                        c.getString(1).orEmpty(),
+                        c.getString(2).orEmpty(),
+                        c.getString(3).orEmpty(),
+                        c.getString(4).orEmpty(),
+                        c.getLong(5)
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            return SongsResult(emptyList(), 0, true)
+        }
+        return SongsResult(songs, 0)
+    }
     private fun querySong(audioId: Long, playOrder: Int): Song? {
         val projection = arrayOf(
             MediaStore.Audio.Media.TITLE,
